@@ -1,5 +1,11 @@
 ## Unreleased
 
+## 2.3.1
+
+### Changed
+
+- Native SDKs: RevnixSDK-iOS 63c7345 → 2590b8f, RevnixSDK-Android 7ebdee7 → 26a7446.
+
 ## 2.3.0
 
 ### Changed
