@@ -103,8 +103,8 @@ With the [Revnix paywall builder](https://www.revnix.io/docs/paywall-builder) yo
 - **Pure Flutter renderer**: `RevnixPaywall` draws the published design with Flutter's own widgets, kept in lockstep with the dashboard preview. No WebView, no extra dependency.
 - **250 templates**: pick a layout, theme and accent, then edit copy, packages and badges.
 - **Update without redeploying**: change prices, copy or layout any time; the next `resolvePlacement()` picks it up.
-- **Implicit placements**: `app_launch`, `session_start`, `paywall_decline` and three more fire without a resolve call.
-- **Localized**: 43 languages for the built-in strings, plus per-locale copy of your own. `RevnixClient.setLocale()` overrides the device language.
+- **Implicit placements**: `app_launch`, `session_start`, `paywall_decline` and three more fire without a resolve call once `configure(implicitPlacements: true)` is set. Listen on `implicitPaywalls` and present them yourself.
+- **Localized**: 43 languages for a designed paywall's built-in Restore/Terms/Privacy labels (the classic templates stay English), plus per-locale copy of your own. `RevnixClient.setLocale()` overrides the device language.
 
 Learn more in [Show paywalls](https://www.revnix.io/docs/flutter/show-paywalls) and [Placements](https://www.revnix.io/docs/placements).
 
