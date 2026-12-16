@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Added
+
+- `checkout(productId, successUrl:, cancelUrl:)` starts a web checkout and returns the Stripe Checkout URL for your app to open. Selling digital goods through a web checkout inside an iOS or Android app is subject to App Store and Google Play rules.
+
 ## 2.3.6
 
 ### Changed

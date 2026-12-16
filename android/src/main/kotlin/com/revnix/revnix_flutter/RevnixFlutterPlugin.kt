@@ -222,6 +222,14 @@ class RevnixFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
                         val productId = call.argument<String>("productId").orEmpty()
                         result.success(connector.purchase(foreground, productId)?.let(::map))
                     }
+                    "checkout" ->
+                        result.success(
+                            active.checkout(
+                                call.argument<String>("productId").orEmpty(),
+                                call.argument<String>("successUrl").orEmpty(),
+                                call.argument<String>("cancelUrl").orEmpty(),
+                            )
+                        )
                     "restore" -> {
                         val connector = billing ?: return@launch notConfigured(result)
                         result.success(connector.restore())
