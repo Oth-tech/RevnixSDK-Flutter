@@ -1,8 +1,14 @@
 ## Unreleased
 
+## 2.3.7
+
 ### Added
 
 - `checkout(productId, successUrl:, cancelUrl:)` starts a web checkout and returns the Stripe Checkout URL for your app to open. Selling digital goods through a web checkout inside an iOS or Android app is subject to App Store and Google Play rules.
+
+### Changed
+
+- Native SDKs: RevnixSDK-iOS 71635f0 → b3e24eb, RevnixSDK-Android 7be1d60 → 3b44e71.
 
 ## 2.3.6
 
