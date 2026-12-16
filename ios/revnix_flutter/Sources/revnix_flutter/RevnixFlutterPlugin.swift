@@ -167,6 +167,21 @@ public class RevnixFlutterPlugin: NSObject, FlutterPlugin, FlutterStreamHandler 
                         return
                     }
                     result(try await RevnixStoreKit.purchase(product, client: client).map(Self.map))
+                case "checkout":
+                    guard let success = (args["successUrl"] as? String).flatMap(URL.init(string:)),
+                        let cancel = (args["cancelUrl"] as? String).flatMap(URL.init(string:))
+                    else {
+                        result(
+                            FlutterError(
+                                code: "invalid",
+                                message: "successUrl and cancelUrl must be valid URLs",
+                                details: ["isRetryable": false]))
+                        return
+                    }
+                    let url = try await client.checkout(
+                        productId: args["productId"] as? String ?? "",
+                        successURL: success, cancelURL: cancel)
+                    result(url.absoluteString)
                 case "restore":
                     try? await AppStore.sync()
                     result(await RevnixStoreKit.restore(client: client))

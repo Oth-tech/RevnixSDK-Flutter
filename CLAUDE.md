@@ -24,7 +24,7 @@ Flutter plugin `revnix_flutter` (pub.dev, publisher revnix.io, repo `Oth-tech/Re
 ## Platform channels (names must match Dart, Kotlin and Swift)
 - MethodChannel `com.revnix/revnix_flutter`; EventChannels `com.revnix/revnix_flutter/diagnostics`, `…/implicit`, `…/deferred_deep_link`, `…/attribution`.
 - Dart `RevnixClient._invoke(method, args)` → `onMethodCall` switch in both plugins. Adding an API = Dart method + Kotlin case + Swift case + `test/<area>_test.dart` (tests mock a channel passed through the `@visibleForTesting channel:` parameter of `configure`).
-- Purchases: built-in `purchase(productId)` (null = cancelled/pending) and `restore()`; `registerPurchase` for apps on their own IAP plugin. Attribution/deep links: `handleDeepLink`, `resolveDeepLink`, `getLastDeepLink`, `onDeferredDeepLink`, `handleInstallReferrer`, `setAttribution`, `getAttribution` / `onAttribution`, `updateSkanConversionValue`, `requestTrackingAuthorization`.
+- Purchases: built-in `purchase(productId)` (null = cancelled/pending) and `restore()`; `checkout(productId, successUrl:, cancelUrl:)` returns a Stripe Checkout URL (the app opens it); `registerPurchase` for apps on their own IAP plugin. Attribution/deep links: `handleDeepLink`, `resolveDeepLink`, `getLastDeepLink`, `onDeferredDeepLink`, `handleInstallReferrer`, `setAttribution`, `getAttribution` / `onAttribution`, `updateSkanConversionValue`, `requestTrackingAuthorization`.
 
 ## Commands
 Flutter is not on PATH on this Mac: `export PATH="$HOME/development/flutter/bin:$PATH"`.

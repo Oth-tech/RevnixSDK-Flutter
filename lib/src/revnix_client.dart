@@ -232,6 +232,28 @@ class RevnixClient {
     return map == null ? null : RegisterPurchaseResult.fromMap(map);
   }
 
+  /// Starts a web checkout for [productId] and returns the Stripe Checkout
+  /// URL. Your app opens it; the SDK does not. [successUrl] and [cancelUrl]
+  /// must be https. Selling digital goods through a web checkout inside an
+  /// iOS or Android app is subject to App Store and Google Play rules.
+  /// Throws ArgumentError for an empty argument and RevnixException on
+  /// failure.
+  Future<String> checkout(
+    String productId, {
+    required String successUrl,
+    required String cancelUrl,
+  }) async {
+    if (productId.isEmpty || successUrl.isEmpty || cancelUrl.isEmpty) {
+      throw ArgumentError('productId, successUrl and cancelUrl are required');
+    }
+    return await _invoke<String>('checkout', {
+          'productId': productId,
+          'successUrl': successUrl,
+          'cancelUrl': cancelUrl,
+        }) ??
+        '';
+  }
+
   /// Re-registers the customer's past purchases on this device. Returns how
   /// many were registered.
   Future<int> restore() async => await _invoke<int>('restore') ?? 0;
