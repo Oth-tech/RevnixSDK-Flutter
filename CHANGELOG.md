@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Changed
+
+- Google Play Billing Library bumped from 8.3.0 to 9.1.0. On devices where the Play Store is blocked (for example OEM kids modes) Google now reports BILLING_UNAVAILABLE instead of ERROR.
+
 ## 2.3.7
 
 ### Added

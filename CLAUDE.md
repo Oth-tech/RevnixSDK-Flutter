@@ -10,7 +10,7 @@ Flutter plugin `revnix_flutter` (pub.dev, publisher revnix.io, repo `Oth-tech/Re
 
 ## Native SDKs are git submodules, compiled in
 - `android/revnix-kotlin` = `Oth-tech/RevnixSDK-Android` (`../RevnixSDK-Android`); `ios/revnix_flutter/Revnix` = `Oth-tech/RevnixSDK-iOS` (`../RevnixSDK-iOS`). See `.gitmodules`.
-- Android: `build.gradle.kts` adds the submodule's `revnix-core` + `revnix-android` `src/main/kotlin` to `java.srcDirs` and re-declares their dependencies by hand (coroutines, kotlinx-serialization, okhttp, billing-ktx 8.3.0, installreferrer, play integrity). A new native dependency upstream must be copied into this file. INTERNET permission is in `android/src/main/AndroidManifest.xml` (submodule manifests are not merged).
+- Android: `build.gradle.kts` adds the submodule's `revnix-core` + `revnix-android` `src/main/kotlin` to `java.srcDirs` and re-declares their dependencies by hand (coroutines, kotlinx-serialization, okhttp, billing-ktx 9.1.0, installreferrer, play integrity). A new native dependency upstream must be copied into this file. INTERNET permission is in `android/src/main/AndroidManifest.xml` (submodule manifests are not merged).
 - iOS: the podspec globs `Revnix/Sources/Revnix/**/*.swift` plus the plugin sources; SwiftPM needs the submodule INSIDE `ios/revnix_flutter/`.
 - Never edit submodule files here: change upstream, release there, then re-pin. `pub publish` archives the working tree including submodule files. Fresh clone needs `git submodule update --init`.
 
