@@ -4,9 +4,15 @@
 
 - Google Play Billing Library bumped from 8.3.0 to 9.1.0. On devices where the Play Store is blocked (for example OEM kids modes) Google now reports BILLING_UNAVAILABLE instead of ERROR.
 
+## 2.3.7
+
 ### Added
 
 - `checkout(productId, successUrl:, cancelUrl:)` starts a web checkout and returns the Stripe Checkout URL for your app to open. Selling digital goods through a web checkout inside an iOS or Android app is subject to App Store and Google Play rules.
+
+### Changed
+
+- Native SDKs: RevnixSDK-iOS 71635f0 → b3e24eb, RevnixSDK-Android 7be1d60 → 3b44e71.
 
 ## 2.3.6
 
