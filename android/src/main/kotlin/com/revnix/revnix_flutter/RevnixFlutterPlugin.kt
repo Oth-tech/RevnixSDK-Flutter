@@ -230,6 +230,8 @@ class RevnixFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
                                 call.argument<String>("cancelUrl").orEmpty(),
                             )
                         )
+                    "redeemWebPurchase" ->
+                        result.success(active.redeemWebPurchase(call.argument<String>("linkOrCode").orEmpty()))
                     "restore" -> {
                         val connector = billing ?: return@launch notConfigured(result)
                         result.success(connector.restore())

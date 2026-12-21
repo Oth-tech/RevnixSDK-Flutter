@@ -89,6 +89,7 @@ On Android, `collectAdvertisingId: true` in `configure` opts in to Google Advert
 
 - `purchase(productId)` runs the whole flow: store sheet, server-side receipt validation, entitlement, transaction finish. `restore()` brings purchases back on a new device.
 - `checkout(productId, successUrl:, cancelUrl:)` returns a Stripe Checkout URL for your app to open. Selling digital goods this way inside an app is subject to App Store and Google Play rules.
+- `redeemWebPurchase(link)` claims a purchase made on a Revnix paywall link with an app link. Pass the link your app was opened with (from `app_links` or your router); it returns false for links without a Revnix code.
 - Renewals, refunds, upgrades and purchases on other devices are picked up from the stores and reflected in the entitlement on their own.
 - Entitlements and placements are cached on device, so paid users stay unlocked offline. `isEntitled()` never throws and fails closed.
 - Failed registrations are queued durably; `retryPendingPurchases()` drains the queue on the next launch.

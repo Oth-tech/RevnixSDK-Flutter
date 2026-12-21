@@ -254,6 +254,16 @@ class RevnixClient {
         '';
   }
 
+  /// Gives a purchase made on a Revnix paywall link to the current customer.
+  /// Pass the link your app was opened with (the link's Open button adds
+  /// `revnix_web=<code>` to your app link) or the bare code. Returns false
+  /// when it carries no Revnix code. Retries for a few seconds while the
+  /// payment is still on its way; a code another customer already redeemed
+  /// throws RevnixException.
+  Future<bool> redeemWebPurchase(String linkOrCode) async =>
+      await _invoke<bool>('redeemWebPurchase', {'linkOrCode': linkOrCode}) ??
+      false;
+
   /// Re-registers the customer's past purchases on this device. Returns how
   /// many were registered.
   Future<int> restore() async => await _invoke<int>('restore') ?? 0;
