@@ -10,4 +10,5 @@ export 'src/models.dart';
 export 'src/revnix_client.dart';
 export 'src/ui/paywall_blocks.dart';
 export 'src/ui/paywall_localization.dart' hide revnixSetLocale;
+export 'src/ui/revnix_customer_center.dart';
 export 'src/ui/revnix_paywall.dart';

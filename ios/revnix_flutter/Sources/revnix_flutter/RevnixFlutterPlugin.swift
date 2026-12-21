@@ -167,6 +167,24 @@ public class RevnixFlutterPlugin: NSObject, FlutterPlugin, FlutterStreamHandler 
                         return
                     }
                     result(try await RevnixStoreKit.purchase(product, client: client).map(Self.map))
+                case "cancelReasons":
+                    result(await client.cancelReasons().map { reason -> [String: Any?] in
+                        ["id": reason.id, "label": reason.label, "placementKey": reason.placementKey]
+                    })
+                case "showManageSubscriptions":
+                    result(await RevnixStoreKit.showManageSubscriptions())
+                case "canReplaceWith":
+                    let ids = args["productIds"] as? [String] ?? []
+                    let products = (try? await Product.products(for: ids)) ?? []
+                    var activeGroup: String?
+                    for await case .verified(let transaction) in Transaction.currentEntitlements
+                    where transaction.productType == .autoRenewable {
+                        activeGroup = transaction.subscriptionGroupID
+                        break
+                    }
+                    result(
+                        activeGroup != nil && !products.isEmpty
+                            && products.allSatisfy { $0.subscription?.subscriptionGroupID == activeGroup })
                 case "checkout":
                     guard let success = (args["successUrl"] as? String).flatMap(URL.init(string:)),
                         let cancel = (args["cancelUrl"] as? String).flatMap(URL.init(string:))

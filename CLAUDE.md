@@ -17,6 +17,7 @@ Flutter plugin `revnix_flutter` (pub.dev, publisher revnix.io, repo `Oth-tech/Re
 ## Structure
 - `lib/revnix_flutter.dart`: the only public entry (exports). `lib/src/revnix_client.dart`: `RevnixClient` singleton (`configure(apiKey:, baseUrl:, …)` then `.instance`); `models.dart`, `errors.dart`.
 - `lib/src/ui/`: Dart-rendered paywall (`revnix_paywall.dart`, `paywall_blocks.dart`, `paywall_background.dart`, `paywall_geometry.dart`, `paywall_localization.dart`) rendering the server paywall JSON forwarded raw from the natives.
+- `lib/src/ui/revnix_customer_center.dart`: `RevnixCustomerCenter` (port of RN `RevnixCustomerCenter.tsx`; offer via `RevnixPaywall`). Bridge methods `cancelReasons`, `showManageSubscriptions`, `canReplaceWith` (iOS same-group check, Android always true), `purchase` `replace` flag (Android; `BillingException` DEVELOPER_ERROR + not retryable → `replace_refused`).
 - Bridges: `android/src/main/kotlin/com/revnix/revnix_flutter/RevnixFlutterPlugin.kt` (~650 lines), `ios/revnix_flutter/Sources/revnix_flutter/RevnixFlutterPlugin.swift` (~620 lines).
 - `example/`: app with path dep `../` (`lib/main.dart` configures with a test key, shows customer id + `pro` entitlement), plus `example/integration_test/` and `example/test/`.
 - `test/`: 24 Dart unit tests, one per API area, plus `test/paywall-*-wire.json` fixtures. No Android unit tests. `build/` and `.dart_tool/` are generated.

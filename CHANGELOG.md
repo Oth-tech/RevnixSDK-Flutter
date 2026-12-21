@@ -2,6 +2,7 @@
 
 ### Added
 
+- `RevnixCustomerCenter` shows active entitlements, restores purchases and runs the cancel flow with an optional save offer. New `cancelReasons()`, `showManageSubscriptions()`, `canReplaceWith(productIds)` and `purchase(productId, replace: true)` (Android only).
 - `redeemWebPurchase(linkOrCode)` gives a purchase made on a Revnix paywall link to the current customer. Pass the link your app was opened from the link's Open button, or the bare `rvx_web_` code. It returns false when the link carries no Revnix code. A code another customer already redeemed throws `RevnixPurchaseBlockedException`. Needs native SDKs that have it (the next RevnixSDK-iOS and RevnixSDK-Android release) and the `/v1/web-purchases/redeem` route on the server.
 
 ## 2.3.9
