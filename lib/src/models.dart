@@ -227,6 +227,22 @@ class RegisterPurchaseResult {
       );
 }
 
+/// A cancel reason from the dashboard. [placementKey] names the placement
+/// whose paywall is offered before the customer leaves.
+class CancelReason {
+  const CancelReason({required this.id, required this.label, this.placementKey});
+
+  final String id;
+  final String label;
+  final String? placementKey;
+
+  static CancelReason fromMap(Map<Object?, Object?> map) => CancelReason(
+        id: map['id'] as String? ?? '',
+        label: map['label'] as String? ?? '',
+        placementKey: map['placementKey'] as String?,
+      );
+}
+
 class PlacementPackage {
   const PlacementPackage({required this.packageId, required this.productId});
 

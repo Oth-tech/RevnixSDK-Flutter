@@ -27,6 +27,7 @@ Revnix SDK makes in-app subscriptions, paywalls and attribution for Flutter fast
 - [Quick start](#quick-start)
 - [Purchases and entitlements without server code](#purchases-and-entitlements-without-server-code)
 - [Paywalls that update without app releases](#paywalls-that-update-without-app-releases)
+- [Customer Center](#customer-center)
 - [A/B tests with a built-in holdout](#ab-tests-with-a-built-in-holdout)
 - [Attribution and deep links](#attribution-and-deep-links)
 - [Real-time analytics for your Flutter app](#real-time-analytics-for-your-flutter-app)
@@ -108,6 +109,23 @@ With the [Revnix paywall builder](https://www.revnix.io/docs/paywall-builder) yo
 - **Localized**: 43 languages for a designed paywall's built-in Restore/Terms/Privacy labels (the classic templates stay English), plus per-locale copy of your own. `RevnixClient.setLocale()` overrides the device language.
 
 Learn more in [Show paywalls](https://www.revnix.io/docs/flutter/show-paywalls) and [Placements](https://www.revnix.io/docs/placements).
+
+## Customer Center
+
+`RevnixCustomerCenter` is a ready screen for the customer's subscription. It lists active entitlements, restores purchases and runs the cancel flow: it asks why they want to cancel, can show a save offer from the reason's placement, then opens the store's manage subscriptions page. Cancel reasons are set in the dashboard.
+
+```dart
+RevnixCustomerCenter(
+  client: RevnixClient.instance,
+  packages: (resolution) async => storePackagesFor(resolution),
+  onClose: () => Navigator.of(context).pop(),
+)
+```
+
+Limits:
+
+- On iOS a save offer is skipped when its products are in a different subscription group from the active subscription.
+- On Android, with more than one active Play subscription, or none, the flow skips the offer and goes to the store page.
 
 ## A/B tests with a built-in holdout
 

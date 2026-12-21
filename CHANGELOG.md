@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Added
+
+- `RevnixCustomerCenter` shows active entitlements, restores purchases and runs the cancel flow with an optional save offer. New `cancelReasons()`, `showManageSubscriptions()`, `canReplaceWith(productIds)` and `purchase(productId, replace: true)` (Android only).
+
 ## 2.3.9
 
 ### Changed
