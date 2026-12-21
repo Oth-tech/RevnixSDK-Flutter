@@ -1184,6 +1184,97 @@ void main() {
       expect(purchased, ['annual']);
     });
 
+    int? step(int index, BlockAction action, Object? goto, [List<int> history = const []]) =>
+        revnixStepScreen(3, index, action, goto, history);
+
+    Object? gotoOf(String type, Object? raw) {
+      final extra = switch (type) {
+        'button' => {'label': 'Go'},
+        'text' => {'text': 'Go'},
+        _ => <String, Object?>{},
+      };
+      final doc = PaywallBlockDoc.parse(docWith([
+        {'id': 'b', 'type': type, ...extra, 'action': 'next', 'goto': raw},
+      ]))!;
+      return switch (doc.blocks.single) {
+        ButtonBlock b => b.goto,
+        TextBlock t => t.goto,
+        ImageBlock i => i.goto,
+        _ => fail('unexpected block'),
+      };
+    }
+
+    test('next follows a valid goto forward, backward and to the paywall', () {
+      expect(step(0, BlockAction.next, 1), 1);
+      expect(step(0, BlockAction.next, 2), 2);
+      expect(step(1, BlockAction.next, 0), 0);
+      expect(step(2, BlockAction.next, 0), 0);
+      expect(step(0, BlockAction.next, 'paywall'), 3);
+      expect(step(0, BlockAction.next, null), 1);
+    });
+
+    test('next with an invalid goto falls back to the next screen', () {
+      for (final bad in [-1, 3, 99, 0.5, '1', 'intro', true, null, <String, Object?>{}]) {
+        expect(step(0, BlockAction.next, bad), 1, reason: '$bad');
+      }
+    });
+
+    test('back returns the last history entry, else the previous screen', () {
+      expect(step(1, BlockAction.back, null, [2]), 2);
+      expect(step(2, BlockAction.back, null, [0, 1]), 1);
+      expect(step(1, BlockAction.back, null), 0);
+      expect(step(0, BlockAction.back, null), isNull);
+    });
+
+    test('a tap past the last intro screen does nothing', () {
+      expect(step(3, BlockAction.next, 0), isNull);
+      expect(step(3, BlockAction.next, null), isNull);
+      expect(step(3, BlockAction.back, null, [1]), isNull);
+    });
+
+    test('goto parses on button, text and image blocks', () {
+      for (final type in ['button', 'text', 'image']) {
+        expect(gotoOf(type, 'paywall'), 'paywall', reason: type);
+        expect(gotoOf(type, 2), 2, reason: type);
+        expect(gotoOf(type, 0), 0, reason: type);
+      }
+    });
+
+    test('a goto that is not an integer or paywall parses as absent', () {
+      for (final type in ['button', 'text', 'image']) {
+        for (final raw in [-1, 0.5, '1', 'intro', true, null, <String, Object?>{}]) {
+          expect(gotoOf(type, raw), isNull, reason: '$type $raw');
+        }
+      }
+    });
+
+    test('localizing a doc keeps the goto on intro screen blocks', () {
+      final doc = PaywallBlockDoc.parse(docWith(
+        [
+          {'id': 'p_t', 'type': 'text', 'text': 'Go Pro'},
+        ],
+        {
+          'screens': [
+            [
+              {'id': 's1_n', 'type': 'button', 'label': 'Skip', 'action': 'next', 'goto': 'paywall'},
+              {'id': 's1_t', 'type': 'text', 'text': 'Jump', 'action': 'next', 'goto': 2},
+            ],
+            <Object?>[],
+          ],
+          'locales': {
+            'es': {'s1_n.label': 'Saltar', 's1_t.text': 'Saltar ya'},
+          },
+        },
+      ))!;
+      final localized = revnixLocalizeDoc(doc, 'es');
+      final button = localized.screens[0][0] as ButtonBlock;
+      final text = localized.screens[0][1] as TextBlock;
+      expect(button.label, 'Saltar');
+      expect(button.goto, 'paywall');
+      expect(text.text, 'Saltar ya');
+      expect(text.goto, 2);
+    });
+
     testWidgets('next and back on the paywall itself are inert', (tester) async {
       final purchased = <String>[];
       final doc = PaywallBlockDoc.parse(docWith([

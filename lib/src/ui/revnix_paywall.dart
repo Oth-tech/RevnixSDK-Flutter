@@ -290,11 +290,15 @@ class _RevnixPaywallState extends State<RevnixPaywall> {
   String? _internalSelected;
   final DateTime _shownAt = DateTime.now();
   int _screen = 0;
+  final List<int> _screenHistory = [];
 
   @override
   void didUpdateWidget(RevnixPaywall oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.config, widget.config)) _screen = 0;
+    if (!identical(oldWidget.config, widget.config)) {
+      _screen = 0;
+      _screenHistory.clear();
+    }
   }
 
   @override
@@ -497,6 +501,7 @@ class _RevnixPaywallState extends State<RevnixPaywall> {
         shownAt: _shownAt,
         screenIndex: _screen,
         onScreen: (index) => setState(() => _screen = index),
+        screenHistory: _screenHistory,
       ),
     );
   }
