@@ -200,6 +200,8 @@ public class RevnixFlutterPlugin: NSObject, FlutterPlugin, FlutterStreamHandler 
                         productId: args["productId"] as? String ?? "",
                         successURL: success, cancelURL: cancel)
                     result(url.absoluteString)
+                case "redeemWebPurchase":
+                    result(try await client.redeemWebPurchase(args["linkOrCode"] as? String ?? ""))
                 case "restore":
                     try? await AppStore.sync()
                     result(await RevnixStoreKit.restore(client: client))
