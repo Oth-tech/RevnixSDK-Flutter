@@ -3,6 +3,7 @@ package com.revnix.revnix_flutter
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import com.android.billingclient.api.BillingClient
 import com.revnix.CustomerEntitlements
 import com.revnix.PlacementResolution
 import com.revnix.RegisterPurchaseInput
@@ -24,6 +25,7 @@ import com.revnix.android.ProductNotFoundException
 import com.revnix.android.googleAdvertisingId
 import com.revnix.android.playIntegrity
 import com.revnix.android.ui.preload
+import com.revnix.android.ui.showManageSubscriptions
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -220,8 +222,32 @@ class RevnixFlutterPlugin : FlutterPlugin, MethodChannel.MethodCallHandler,
                             mapOf("isRetryable" to true),
                         )
                         val productId = call.argument<String>("productId").orEmpty()
-                        result.success(connector.purchase(foreground, productId)?.let(::map))
+                        val replace = call.argument<Boolean>("replace") ?: false
+                        val bought = try {
+                            connector.purchase(foreground, productId, replace = replace)
+                        } catch (err: BillingException) {
+                            if (replace && !err.isRetryable &&
+                                err.responseCode == BillingClient.BillingResponseCode.DEVELOPER_ERROR
+                            ) {
+                                return@launch result.error(
+                                    "replace_refused",
+                                    err.message,
+                                    mapOf("isRetryable" to false),
+                                )
+                            }
+                            throw err
+                        }
+                        result.success(bought?.let(::map))
                     }
+                    "cancelReasons" ->
+                        result.success(
+                            active.cancelReasons().map {
+                                mapOf("id" to it.id, "label" to it.label, "placementKey" to it.placementKey)
+                            }
+                        )
+                    "showManageSubscriptions" ->
+                        result.success(showManageSubscriptions(activity ?: context))
+                    "canReplaceWith" -> result.success(true)
                     "checkout" ->
                         result.success(
                             active.checkout(

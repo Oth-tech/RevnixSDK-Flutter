@@ -224,10 +224,17 @@ class RevnixClient {
   /// server and grants the entitlement. Returns null when the customer
   /// cancelled or the purchase is pending (Ask to Buy); throws
   /// RevnixException on failure.
-  Future<RegisterPurchaseResult?> purchase(String productId) async {
+  ///
+  /// [replace] (Android only) swaps the customer's one active subscription
+  /// for [productId]. With more than one active Play subscription, or none, it throws a
+  /// RevnixException with code `replace_refused`. iOS ignores it.
+  Future<RegisterPurchaseResult?> purchase(
+    String productId, {
+    bool replace = false,
+  }) async {
     final map = await _invoke<Map<Object?, Object?>>(
       'purchase',
-      {'productId': productId},
+      {'productId': productId, if (replace) 'replace': true},
     );
     return map == null ? null : RegisterPurchaseResult.fromMap(map);
   }
@@ -252,6 +259,45 @@ class RevnixClient {
           'cancelUrl': cancelUrl,
         }) ??
         '';
+  }
+
+  /// The cancel reasons set in the dashboard. Never throws: a failed read
+  /// gives an empty list.
+  Future<List<CancelReason>> cancelReasons() async {
+    try {
+      final list = await _invoke<List<Object?>>('cancelReasons');
+      return (list ?? const [])
+          .whereType<Map<Object?, Object?>>()
+          .map(CancelReason.fromMap)
+          .toList();
+    } on Exception {
+      return const [];
+    }
+  }
+
+  /// Opens the store's manage subscriptions page. Never throws: returns
+  /// false when it could not be opened.
+  Future<bool> showManageSubscriptions() async {
+    try {
+      return await _invoke<bool>('showManageSubscriptions') ?? false;
+    } on Exception {
+      return false;
+    }
+  }
+
+  /// Whether a cancel offer for [productIds] can replace the customer's
+  /// subscription. iOS needs every product in the same subscription group as
+  /// the active one. Android always answers true and refuses at purchase
+  /// time instead. Never throws: a failure answers false.
+  Future<bool> canReplaceWith(List<String> productIds) async {
+    try {
+      return await _invoke<bool>('canReplaceWith', {
+            'productIds': productIds,
+          }) ??
+          false;
+    } on Exception {
+      return false;
+    }
   }
 
   /// Re-registers the customer's past purchases on this device. Returns how
