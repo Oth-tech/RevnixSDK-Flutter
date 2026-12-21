@@ -162,6 +162,7 @@ PaywallBlock _localizeBlock(PaywallBlock block, String Function(String, String) 
       selectedStyle: block.selectedStyle,
       visibility: block.visibility,
       action: block.action,
+      goto: block.goto,
     );
   }
   if (block is ButtonBlock) {
@@ -172,6 +173,7 @@ PaywallBlock _localizeBlock(PaywallBlock block, String Function(String, String) 
       selectedStyle: block.selectedStyle,
       visibility: block.visibility,
       action: block.action,
+      goto: block.goto,
     );
   }
   if (block is TimerBlock) {

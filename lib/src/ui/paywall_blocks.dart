@@ -454,6 +454,29 @@ enum BlockAction {
       };
 }
 
+/// The screen a [BlockAction.next] or [BlockAction.back] tap on intro screen
+/// [index] leads to, where [screenCount] is the paywall. Null when the tap goes
+/// nowhere. [goto] is a block's target for `next`: an intro screen index or
+/// `'paywall'`; anything else means the next screen in order. [history] holds
+/// the screens visited before this one, newest last.
+int? revnixStepScreen(
+  int screenCount,
+  int index,
+  BlockAction? action,
+  Object? goto,
+  List<int> history,
+) {
+  if (index >= screenCount) return null;
+  return switch (action) {
+    BlockAction.next when goto == 'paywall' => screenCount,
+    BlockAction.next when goto is int && goto >= 0 && goto < screenCount => goto,
+    BlockAction.next => index + 1,
+    BlockAction.back when history.isNotEmpty => history.last,
+    BlockAction.back when index > 0 => index - 1,
+    _ => null,
+  };
+}
+
 /// When a block is drawn, relative to the selected context it sits in
 /// (REV-262 §1). Absent means always.
 enum BlockVisibility {
@@ -502,11 +525,15 @@ class TextBlock extends PaywallBlock {
     super.selectedStyle,
     super.visibility,
     this.action,
+    this.goto,
   });
   final String text;
 
   /// Tapping this block dismisses the paywall. See [BlockAction].
   final BlockAction? action;
+
+  /// See [revnixStepScreen].
+  final Object? goto;
 }
 
 class ImageBlock extends PaywallBlock {
@@ -520,6 +547,7 @@ class ImageBlock extends PaywallBlock {
     super.selectedStyle,
     super.visibility,
     this.action,
+    this.goto,
   });
 
   /// Empty falls back to the config's hero image, then to a blank slot.
@@ -530,6 +558,9 @@ class ImageBlock extends PaywallBlock {
 
   /// Tapping this block dismisses the paywall. See [BlockAction].
   final BlockAction? action;
+
+  /// See [revnixStepScreen].
+  final Object? goto;
 }
 
 class ListBlock extends PaywallBlock {
@@ -579,12 +610,16 @@ class ButtonBlock extends PaywallBlock {
     super.selectedStyle,
     super.visibility,
     this.action,
+    this.goto,
   });
   final String label;
 
   /// [BlockAction.close] turns this button into a dismiss ("Not now") instead
   /// of the purchase CTA, which is what a button means by default.
   final BlockAction? action;
+
+  /// See [revnixStepScreen].
+  final Object? goto;
 }
 
 class LinksBlock extends PaywallBlock {
@@ -830,6 +865,8 @@ class PaywallBlockDoc {
     final selectedStyle = BlockStyle.from(value['selectedStyle']);
     final visibility = BlockVisibility.parse(s('visibility'));
     final action = BlockAction.parse(s('action'));
+    final rawGoto = value['goto'];
+    final goto = rawGoto == 'paywall' || (rawGoto is int && rawGoto >= 0) ? rawGoto : null;
     switch (value['type']) {
       case 'text':
         return TextBlock(
@@ -839,6 +876,7 @@ class PaywallBlockDoc {
           selectedStyle: selectedStyle,
           visibility: visibility,
           action: action,
+          goto: goto,
         );
       case 'image':
         return ImageBlock(
@@ -848,6 +886,7 @@ class PaywallBlockDoc {
           fit: s('fit'),
           placeholder: s('placeholder'),
           action: action,
+          goto: goto,
           style: style,
           selectedStyle: selectedStyle,
           visibility: visibility,
@@ -893,6 +932,7 @@ class PaywallBlockDoc {
           selectedStyle: selectedStyle,
           visibility: visibility,
           action: action,
+          goto: goto,
         );
       case 'links':
         return LinksBlock(
@@ -1639,6 +1679,7 @@ class BlockRenderContext {
     this.shownAt,
     this.screenIndex = 0,
     this.onScreen,
+    this.screenHistory,
   });
 
   final PaywallBlockDoc doc;
@@ -1691,6 +1732,11 @@ class BlockRenderContext {
   /// Moves to another screen. Null skips the intro screens entirely: a host
   /// that cannot navigate opens on the paywall, like an SDK that predates them.
   final void Function(int screenIndex)? onScreen;
+
+  /// The screens visited before [screenIndex], newest last. The renderer
+  /// pushes on `next` and pops on `back`, so the host keeps one list for the
+  /// life of the paywall. Null means `back` always goes one screen down.
+  final List<int>? screenHistory;
 
   List<PaywallBlock> get screenBlocks =>
       onScreen != null && screenIndex < doc.screens.length
@@ -2099,6 +2145,7 @@ class RevnixPaywallBlockScreen extends StatelessWidget {
     if (block is TextBlock) {
       return _actionOnTap(
         block.action,
+        block.goto,
         _text(revnixResolveTags(block.text, scope.package, ctx.packages), style),
       );
     }
@@ -2113,7 +2160,7 @@ class RevnixPaywallBlockScreen extends StatelessWidget {
         builder: (text) => _text(text, style),
       );
     }
-    if (block is ImageBlock) return _actionOnTap(block.action, _image(block, style));
+    if (block is ImageBlock) return _actionOnTap(block.action, block.goto, _image(block, style));
     if (block is VideoBlock) {
       ctx.onDiagnostic?.call('video drawn as its poster: no built-in player');
       final poster = block.poster;
@@ -2342,20 +2389,26 @@ class RevnixPaywallBlockScreen extends StatelessWidget {
     );
   }
 
-  VoidCallback? _actionHandler(BlockAction? action) {
+  VoidCallback? _actionHandler(BlockAction? action, Object? goto) {
+    if (action == BlockAction.close) return ctx.onClose;
     final onScreen = ctx.onScreen;
+    if (onScreen == null) return null;
     final index = ctx.screenIndex;
-    final intro = onScreen != null && index < ctx.doc.screens.length;
-    return switch (action) {
-      BlockAction.close => ctx.onClose,
-      BlockAction.next when intro => () => onScreen(index + 1),
-      BlockAction.back when intro && index > 0 => () => onScreen(index - 1),
-      _ => null,
+    final history = ctx.screenHistory;
+    final to = revnixStepScreen(ctx.doc.screens.length, index, action, goto, history ?? const []);
+    if (to == null) return null;
+    return () {
+      if (action == BlockAction.next) {
+        history?.add(index);
+      } else if (history != null && history.isNotEmpty) {
+        history.removeLast();
+      }
+      onScreen(to);
     };
   }
 
-  Widget _actionOnTap(BlockAction? action, Widget child) {
-    final onTap = _actionHandler(action);
+  Widget _actionOnTap(BlockAction? action, Object? goto, Widget child) {
+    final onTap = _actionHandler(action, goto);
     if (onTap == null) return child;
     return Semantics(
       button: true,
@@ -2377,7 +2430,7 @@ class RevnixPaywallBlockScreen extends StatelessWidget {
     // screen, or a "Not now" competes with "Subscribe" for the eye.
     final closes = block.action == BlockAction.close && ctx.onClose != null;
     final buys = block.action == null || (block.action == BlockAction.close && !closes);
-    final onAction = _actionHandler(block.action);
+    final onAction = _actionHandler(block.action, block.goto);
     // `skipDecoration` hands the box back to us, so the fill is resolved here
     // rather than by `_styled` — which is why a gradient CTA used to flatten to
     // the plain accent.
